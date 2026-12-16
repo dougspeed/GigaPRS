@@ -14,7 +14,8 @@
 #
 #' @details You need to provide genotypes (in PLINK 1 binary format) and either a single-ancestry or multi-ancestry scorefile
 #
-#' @param bedstem The stem of the genotype files (e.g., if the genotypes are stored in file.bed, file.bim and file.fam, use bedstem="file")
+#' @param bedstem The stem of the PLINK 1 genotype files (e.g., if the genotypes are stored in file.bed, file.bim and file.fam, use bedstem="file")
+#' @param pgenstem The stem of the PLINK 2 genotype files (e.g., if the genotypes are stored in file.pgen, file.pvar and file.pgsam, use pgenstem="file")
 #' @param scores A file containing single-ancestry SNP effect sizes (e.g., the output from running GigaPRS Step 1 with one focal ancestry)
 #' @param multiscores A file containing multi-ancestry SNP effect sizes  (e.g., the output from running GigaPRS Step 1 with multiple focal ancestries)
 #' @param outstem The desired prefix for the output files
@@ -47,10 +48,10 @@ cat(paste0("Start at ",start_time,"\n\n"))
 #check arguments
 
 if(!is.null(bedstem)&&!is.null(pgenstem))
-{return(paste0("Error, can not use both the arguments bedstem and pgenstem"))}
+{stop(paste0("Error, can not use both the arguments bedstem and pgenstem"))}
 
 if(is.null(bedstem)&&is.null(pgenstem))
-{return(paste0("Error, you must use either the argument bedstem or pgenstem to provide the stem of the genotype data, stored in either PLINK 1 or PLINK 2 format (e.g., if the genotypes are stored in PLINK 1 format in file.bed, file.bim and file.fam, use bedstem=\"file\""))}
+{stop(paste0("Error, you must use either the argument bedstem or pgenstem to provide the stem of the genotype data, stored in either PLINK 1 or PLINK 2 format (e.g., if the genotypes are stored in PLINK 1 format in file.bed, file.bim and file.fam, use bedstem=\"file\""))}
 
 if(!is.null(bedstem))
 {
@@ -59,17 +60,17 @@ varfile=paste0(bedstem,".bim")
 sampfile=paste0(bedstem,".fam")
 
 if(file.exists(genfile)==FALSE)
-{return(paste0("Error, unable to find the bedfile ",genfile, ", please check the argument bedstem"))}
+{stop(paste0("Error, unable to find the bedfile ",genfile, ", please check the argument bedstem"))}
 if(file.exists(varfile)==FALSE)
-{return(paste0("Error, unable to find the bimfile ",varfile, ", please check the argument bedstem"))}
+{stop(paste0("Error, unable to find the bimfile ",varfile, ", please check the argument bedstem"))}
 if(file.exists(sampfile)==FALSE)
-{return(paste0("Error, unable to find the famfile ",sampfile, ", please check the argument bedstem"))}
+{stop(paste0("Error, unable to find the famfile ",sampfile, ", please check the argument bedstem"))}
 }
 
 if(!is.null(pgenstem))
 {
 if(system.file(package="pgenlibr")=="")
-{return(paste0("Error, please first install the R library pgenlibr by running install.packages(\"pgenlibr\") (if copying this command, you should remove the backslashes manually)"))}
+{stop(paste0("Error, please first install the R library pgenlibr by running install.packages(\"pgenlibr\") (if copying this command, you should remove the backslashes manually)"))}
 
 library("pgenlibr")
 
@@ -78,33 +79,33 @@ varfile=paste0(pgenstem,".pvar")
 sampfile=paste0(pgenstem,".psam")
 
 if(file.exists(genfile)==FALSE)
-{return(paste0("Error, unable to find the pgenfile ",genfile, ", please check the argument pgenstem"))}
+{stop(paste0("Error, unable to find the pgenfile ",genfile, ", please check the argument pgenstem"))}
 if(file.exists(varfile)==FALSE)
-{return(paste0("Error, unable to find the pvarfile ",varfile, ", please check the argument pgenstem"))}
+{stop(paste0("Error, unable to find the pvarfile ",varfile, ", please check the argument pgenstem"))}
 if(file.exists(sampfile)==FALSE)
-{return(paste0("Error, unable to find the psamfile ",sampfile, ", please check the argument pgenstem"))}
+{stop(paste0("Error, unable to find the psamfile ",sampfile, ", please check the argument pgenstem"))}
 }
 
 if(is.null(scores)&&is.null(multiscores))
-{return(paste0("Error, you must use either the argument scores or the argument multiscores to provide SNP effect sizes from GigaPRS Step 1 (use scores if you ran Step 1 with one focal ancestry, and multiscores if you ran Step 1 with multiple focal ancestries)"))}
+{stop(paste0("Error, you must use either the argument scores or the argument multiscores to provide SNP effect sizes from GigaPRS Step 1 (use scores if you ran Step 1 with one focal ancestry, and multiscores if you ran Step 1 with multiple focal ancestries)"))}
 
 if(is.null(outstem))
-{return(paste0("Error, you must use the argument outstem to specify the stem for the output files"))}
+{stop(paste0("Error, you must use the argument outstem to specify the stem for the output files"))}
 
 if(allowMissing!=TRUE&&allowMissing!=FALSE)
-{return(paste0("Error, allowMissing must be True or False (not ",allowMissing,")"))}
+{stop(paste0("Error, allowMissing must be TRUE or FALSE (not ",allowMissing,")"))}
 
 if(!is.null(extractfile)&&file.exists(extractfile)==FALSE)
-{return(paste0("Error, unable to find the extractfile ",extractfile))}
+{stop(paste0("Error, unable to find the extractfile ",extractfile))}
 
 if(!is.null(keepfile)&&file.exists(keepfile)==FALSE)
-{return(paste0("Error, unable to find the keepfile ",keepfile))}
+{stop(paste0("Error, unable to find the keepfile ",keepfile))}
 
 if(!is.null(phenofile)&&file.exists(phenofile)==FALSE)
-{return(paste0("Error, unable to find the phenofile ",phenofile))}
+{stop(paste0("Error, unable to find the phenofile ",phenofile))}
 
 if(saveCounts!=TRUE&&saveCounts!=FALSE)
-{return(paste0("Error, saveCounts must be True or False (not ",saveCounts,")"))}
+{stop(paste0("Error, saveCounts must be TRUE or FALSE (not ",saveCounts,")"))}
 
 
 ################
@@ -120,10 +121,10 @@ cat(paste0("Reading scores from ",scorefile,"\n"))
 
 all=read.table(scorefile,head=TRUE)
 if(nrow(all)==0)
-{return(paste0("Error, ", scorefile," contains no predictors"))}
+{stop(paste0("Error, ", scorefile," contains no predictors"))}
 
 if(ncol(all)<5)
-{return(paste0("Error, ", scorefile," should have at least five columns (not ",ncol(all),")"))}
+{stop(paste0("Error, ", scorefile," should have at least five columns (not ",ncol(all),")"))}
 
 num_scores=ncol(all)-4
 if(num_scores==1){cat(paste0("There is one score and ", nrow(all)," predictors\n\n"))}
@@ -136,10 +137,10 @@ centres=all[,4]
 effects=as.matrix(all[,4+1:num_scores],ncol=num_scores)
 
 if(sum(centres<0,na.rm=T)>0||sum(centres>2,na.rm=T)>0)
-{return(paste0("Error reading ", scorefile, "; all centres should be between 0 and 2 (or NA)"))}
+{stop(paste0("Error reading ", scorefile, "; all centres should be between 0 and 2 (or NA)"))}
 
 if(sum(is.na(effects))>0)
-{return(paste0("Error reading ", scorefile, "; ", sum(is.na(effects)), " effect sizes are NA"))}
+{stop(paste0("Error reading ", scorefile, "; ", sum(is.na(effects)), " effect sizes are NA"))}
 }
 
 if(multiflag==TRUE)    #read multiscorefile and set num_scores
@@ -148,13 +149,13 @@ cat(paste0("Reading scores from ",scorefile,"\n"))
 
 all=read.table(scorefile,head=TRUE)
 if(nrow(all)==0)
-{return(paste0("Error, ", scorefile," contains no predictors"))}
+{stop(paste0("Error, ", scorefile," contains no predictors"))}
 
 if(ncol(all)<5)
-{return(paste0("Error, ", scorefile," should have at least five columns (not ",ncol(all),")"))}
+{stop(paste0("Error, ", scorefile," should have at least five columns (not ",ncol(all),")"))}
 
 if(ncol(all)%%2!=1)
-{return(paste0("Error, ", scorefile," should have an odd number of columns (not ",ncol(all),")"))}
+{stop(paste0("Error, ", scorefile," should have an odd number of columns (not ",ncol(all),")"))}
 
 num_scores=(ncol(all)-3)/2
 
@@ -165,30 +166,30 @@ centres=as.matrix(all[,2+2*1:num_scores],ncol=num_scores)
 effects=as.matrix(all[,3+2*1:num_scores],ncol=num_scores)
 
 if(sum(centres<0,na.rm=T)>0||sum(centres>2,na.rm=T)>0)
-{return(paste0("Error reading ", scorefile, "; all centres should be between 0 and 2 (or NA)"))}
+{stop(paste0("Error reading ", scorefile, "; all centres should be between 0 and 2 (or NA)"))}
 
 miss1=which(is.na(centres))
 miss2=which(is.na(effects))
 
 diff=setdiff(miss1,miss2)
 if(length(diff)>0)
-{return(paste0("Error reading ", scorefile,"; ", length(diff)," predictors have effects but not centres"))}
+{stop(paste0("Error reading ", scorefile,"; ", length(diff)," predictors have effects but not centres"))}
 
 diff=setdiff(miss2,miss1)
 if(length(diff)>0)
-{return(paste0("Error reading ", scorefile,"; ", length(diff)," predictors have centres but not effects"))}
+{stop(paste0("Error reading ", scorefile,"; ", length(diff)," predictors have centres but not effects"))}
 
 miss_count=apply(centres,1,function(x) sum(is.na(x)))
 all_present=which(miss_count==0)
 
 if(length(all_present)==0)
-{return(paste0("Error reading ", scorefile, "; no predictors have centres and effects for all scores"))}
+{stop(paste0("Error reading ", scorefile, "; no predictors have centres and effects for all scores"))}
 
 if(length(all_present)<nrow(all))
 {cat(paste0("Warning, only ", length(all_present)," predictors have centres and effects for all scores\n\n"))}
 
 if(length(all_present)<100)
-{cat(paste0("Warning, it will be hard to reliably esitmate ancestries\n\n"))}
+{cat(paste0("Warning, it will be hard to reliably estimate ancestries\n\n"))}
 
 #convenient to set NA effects to zero
 effects[miss2]=0
@@ -208,7 +209,7 @@ extract=read.table(extractfile,head=FALSE)
 red=which(preds %in% extract[,1])
 
 if(length(red)==0)
-{return(paste0("Error, none of the ", nrow(extract), " predictors in ", extractfile," are also in ", scorefile))}
+{stop(paste0("Error, none of the ", nrow(extract), " predictors in ", extractfile," are also in ", scorefile))}
 
 if(length(red)==nrow(extract))
 {cat(paste0("All ", nrow(extract)," predictors are in ", scorefile,"\n\n"))}
@@ -244,12 +245,12 @@ if(is.null(keepfile))
 cat(paste0("Reading keep samples from ",keepfile,"\n"))
 keep=read.table(keepfile,head=FALSE)
 if(ncol(keep)<2)
-{return(paste0("Error, ", keepfile," should have at least two columns (not ", ncol(keep),")"))}
+{stop(paste0("Error, ", keepfile," should have at least two columns (not ", ncol(keep),")"))}
 
 use_samples=which(paste0(fam[,1],"___",fam[,2]) %in% paste0(keep[,1],"___",keep[,2]))
 
 if(length(use_samples)==0)
-{return(paste0("Error, none of the ", nrow(keep), " samples in ", keepfile," are also in ",sampfile))}
+{stop(paste0("Error, none of the ", nrow(keep), " samples in ", keepfile," are also in ",sampfile))}
 
 if(length(use_samples)==nrow(keep))
 {cat(paste0("All ", nrow(keep)," samples are in ", sampfile,"\n\n"))}
@@ -268,7 +269,7 @@ if(!is.null(phenofile))
 cat(paste0("Reading phenotypes from ",phenofile,"\n"))
 phens=read.table(phenofile,head=FALSE)
 if(ncol(phens)!=3)
-{return(paste0("Error, ", phenofile," should have exactly three columns (not ", ncol(phens),")"))}
+{stop(paste0("Error, ", phenofile," should have exactly three columns (not ", ncol(phens),")"))}
 
 overlap=intersect(paste0(fam[use_samples,1],"___",fam[use_samples,2]),paste0(phens[,1],"___",phens[,2]))
 found1=match(overlap,paste0(fam[use_samples,1],"___",fam[use_samples,2]))
@@ -277,8 +278,8 @@ resps[found1]=as.numeric(phens[found2,3])
 
 if(length(overlap)==0)
 {
-if(is.null(keepfile)){return(paste0("Error, none of the ", nrow(phens), " samples in ", phenofile," are also in ",sampfile))}else
-{return(paste0("Error, none of the ", nrow(phens), " samples in ", phenofile," are also in ",keepfile))}
+if(is.null(keepfile)){stop(paste0("Error, none of the ", nrow(phens), " samples in ", phenofile," are also in ",sampfile))}else
+{stop(paste0("Error, none of the ", nrow(phens), " samples in ", phenofile," are also in ",keepfile))}
 }
 
 if(length(overlap)==length(use_samples))
@@ -313,16 +314,17 @@ cat(paste0("In total, there are ",num_snps," predictors\n\n"))
 
 use=intersect(bim[,2],preds)
 if(length(use)==0)
-{return(paste0("Error, none of the ", length(preds)," score predictors are in the data"))}
+{stop(paste0("Error, none of the ", length(preds)," score predictors are in the data"))}
 
 use_snps=match(use,bim[,2])
 
 if(length(use)<length(preds))
 {
 if(allowMissing==FALSE)
-{return(paste0("Error, only ", length(use)," of the ", length(preds)," score predictors are in the data (to contrinue regardless, use allowMissing=TRUE)"))}
+{stop(paste0("Error, only ", length(use)," of the ", length(preds)," score predictors are in the data (to continue regardless, use allowMissing=TRUE)"))}
 
 cat(paste0("Warning, only ", length(use)," of the ", length(preds)," score predictors are in the data\n\n"))
+}
 
 red=match(use,preds)
 preds=preds[red]
@@ -331,7 +333,6 @@ al2=al2[red]
 if(multiflag==FALSE){centres=centres[red]}
 else{centres=matrix(centres[red,],ncol=num_scores)}
 effects=matrix(effects[red,],ncol=num_scores)
-}
 
 
 ################
@@ -344,12 +345,12 @@ comb3=paste0(bim[use_snps,5],bim[use_snps,6])
 cons=which(comb1==comb3|comb2==comb3)
 
 if(length(cons)==0)
-{return(paste0("Error, none of the ", length(use)," score predictors have consistent alleles"))}
+{stop(paste0("Error, none of the ", length(use)," score predictors have consistent alleles"))}
 
 if(length(cons)<length(use))
 {
 if(allowMissing==FALSE)
-{return(paste0("Error, only ", length(cons)," of the ", length(use)," score predictors have consistent alleles (to contrinue regardless, use allowMissing=TRUE)"))}
+{stop(paste0("Error, only ", length(cons)," of the ", length(use)," score predictors have consistent alleles (to contrinue regardless, use allowMissing=TRUE)"))}
 
 cat(paste0("Warning, only ", length(cons)," of the ", length(use)," score predictors have consistent alleles\n\n"))
 
@@ -380,10 +381,10 @@ if(!is.null(bedstem))
 filecon=file(genfile, "rb")
 header=readBin(filecon, what = "raw", n = 3)
 if(header[1]!=as.raw(0x6C)||header[2]!=as.raw(0x1B))
-{return(paste0("Error, reading ", genfile, "; incorrect magic numbers"))}
+{stop(paste0("Error, reading ", genfile, "; incorrect magic numbers"))}
 
 if(header[3]!=as.raw(0x01))
-{return(paste0("Error, reading ", genfile, "; not SNP-major mode (unsupported)"))}
+{stop(paste0("Error, reading ", genfile, "; not SNP-major mode (unsupported)"))}
 
 byte_indexes=ceiling(use_samples/4)
 byte_shifts=2*(use_samples-1)%%4
@@ -420,7 +421,7 @@ num_snps_use=length(use_snps)
 wcount=0
 for(j in 1:num_snps_use)
 {
-if(j%%50000==1)
+if(j%%10000==1)
 {cat(paste0("Processing SNP ", j, " out of ", num_snps_use,"\n"))}
 
 if(!is.null(bedstem))
@@ -477,11 +478,15 @@ STM=STM+outer(gens,centres[j,])
 }
 else    #ignore SNP
 {
-if(wcount<5){cat(paste0("Warning, SNP ", preds[j], " is trivial (all values the same or missing)\n"))}
+#helps to set centres to zero
+if(multiflag==FALSE){centres[j]=0}
+else{centres[j,]=0}
+
+if(wcount<5){cat(paste0("Warning, SNP ", preds[j], " is trivial (all values are missing)\n"))}
 wcount=wcount+1
 }
 }
-if(wcount>5){cat(paste0("In total, there were ", wcount, "trivial,SNPs\n"))}
+if(wcount>5){cat(paste0("In total, there were ", wcount, "trivial SNPs\n"))}
 cat(paste("\n"))
 
 ################
@@ -534,7 +539,7 @@ else{write.table(profile,paste0(outstem,".profile.single"),row=F,col=T,quote=F,s
 #deal with ancestries (if using) then make combined profile
 if(multiflag==TRUE)
 {
-#get raw estimates, then force to be within [0,1] and sum to one, then round when one value is above 0.9
+#get raw estimates, then force to be within [0,1] and sum to one, then round when one value is above 0.99
 ests_raw=STM%*%solve(STS)
 ests_trun=ests_raw
 
@@ -544,7 +549,7 @@ sums=apply(ests_trun,1,sum)
 ests_trun=ests_trun/outer(sums,rep(1,num_scores))
 
 maxes=apply(ests_trun,1,max)
-find=which(maxes>0.9)
+find=which(maxes>0.99)
 ests_trun[find,]=round(ests_trun[find,])
 
 #save
