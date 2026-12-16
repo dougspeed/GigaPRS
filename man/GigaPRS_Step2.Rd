@@ -18,7 +18,9 @@ GigaPRS_Step2(
 )
 }
 \arguments{
-\item{bedstem}{The stem of the genotype files (e.g., if the genotypes are stored in file.bed, file.bim and file.fam, use bedstem="file")}
+\item{bedstem}{The stem of the PLINK 1 genotype files (e.g., if the genotypes are stored in file.bed, file.bim and file.fam, use bedstem="file")}
+
+\item{pgenstem}{The stem of the PLINK 2 genotype files (e.g., if the genotypes are stored in file.pgen, file.pvar and file.pgsam, use pgenstem="file")}
 
 \item{scores}{A file containing single-ancestry SNP effect sizes (e.g., the output from running GigaPRS Step 1 with one focal ancestry)}
 
